@@ -271,23 +271,6 @@
           }
         ]
       }
-    },
-    "cryptic_eye": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": [
-              "endrem:dummy_eye"
-            ],
-            "components": {
-              "endrem:eye_modifier": {
-                "id": "endrem:cryptic_eye"
-              }
-            }
-          }
-        ]
-      }
     }
   },
   "requirements": [
@@ -295,7 +278,6 @@
       "old_eye",
       "rogue_eye",
       "nether_eye",
-      "cryptic_eye",
       "cold_eye",
       "corrupted_eye",
       "magical_eye",

@@ -8,7 +8,6 @@
     "EndPortalFrameBlockMixin",
     "EnderEyeItemMixin",
     "EyeOfEnderMixin",
-    "PlayerEnchantMixin",
     "StrongholdPiecesMixin",
     "accessor.EyeOfEnderEntityAccessor"
   ],
