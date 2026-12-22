@@ -17,7 +17,7 @@ public class ConfigOptions {
     final static Gson gson = new GsonBuilder().setPrettyPrinting().create();
     private final static String configPath = Services.CONFIG_HELPER.configDirectoryPath() + "/" + Services.CONFIG_HELPER.configFolderName() + "/";
     private final static String configName = Constants.MOD_ID + ".json";
-    public static boolean loadedWithErrors = false;
+    private static boolean loadedWithErrors = false;
     private static ConfigOptions ENDREM_CONFIG;
     public final boolean USE_EYE_OF_ENDER;
     public final boolean THROW_EYE_OF_ENDER;
@@ -33,7 +33,8 @@ public class ConfigOptions {
         this.EYE_BREAK_PROBABILITY = 10;
     }
 
-    public static void create() {
+    private static ConfigOptions create() {
+        ConfigOptions endremConfig;
         try {
             File configFolder = new File(configPath);
 
@@ -46,13 +47,13 @@ public class ConfigOptions {
                 writeConfig(configFile);
             }
 
-            ENDREM_CONFIG = load();
+            endremConfig = load();
 
         }
         catch (IOException e) {
             loadedWithErrors = true;
             Constants.LOGGER.error("Could not create or access the config file, using default values", e);
-            ENDREM_CONFIG = new ConfigOptions();
+            endremConfig = new ConfigOptions();
         }
 
         if (loadedWithErrors) {
@@ -60,17 +61,13 @@ public class ConfigOptions {
         } else {
             Constants.LOGGER.info("End Remastered config finished loading successfully");
         }
+
+        return endremConfig;
     }
 
     public static ConfigOptions load() {
-        Optional<JsonObject> jsonConfigOptional;
-        try (BufferedReader reader = new BufferedReader(new FileReader(configPath + configName))) {
-            jsonConfigOptional = readJsonObject(reader);
-        } catch (IOException e) {
-            loadedWithErrors = true;
-            Constants.LOGGER.warn("Something went wrong when reading the config, using default config instead");
-            return new ConfigOptions();
-        }
+
+        Optional<JsonObject> jsonConfigOptional = createJsonObject();
 
         if (jsonConfigOptional.isEmpty()) {
             loadedWithErrors = true;
@@ -79,6 +76,54 @@ public class ConfigOptions {
         }
 
         JsonObject jsonConfig = jsonConfigOptional.get();
+
+        validateFields(jsonConfig);
+        validateTypes(jsonConfig);
+
+        try {
+            return gson.fromJson(jsonConfig, ConfigOptions.class);
+        } catch (Exception e) {
+            loadedWithErrors = true;
+            Constants.LOGGER.warn("An error happened when loading the config, using default config instead: {}", e.getMessage());
+            return new ConfigOptions();
+        }
+    }
+
+    public static ConfigOptions getERConfig() {
+        if (ENDREM_CONFIG == null) {
+            ENDREM_CONFIG = create();
+        }
+
+        return ENDREM_CONFIG;
+    }
+
+    private static Optional<JsonObject> createJsonObject() {
+        Optional<JsonObject> jsonConfig;
+        try (BufferedReader reader = new BufferedReader(new FileReader(configPath + configName))) {
+            try {
+                JsonElement element = JsonParser.parseReader(reader);
+                if(element.isJsonObject()) {
+                    jsonConfig = Optional.of(element.getAsJsonObject());
+                }
+                else {
+                    Constants.LOGGER.warn("Config file must be a JSON object");
+                    jsonConfig = Optional.empty();
+                }
+            } catch (JsonParseException e) {
+                Constants.LOGGER.warn("Config file is not a valid JSON file: {}", e.getMessage());
+                jsonConfig = Optional.empty();
+            }
+
+        } catch (IOException e) {
+            loadedWithErrors = true;
+            Constants.LOGGER.warn("Something went wrong when reading the config, {}, using default config instead", e.getMessage());
+            jsonConfig = Optional.empty();
+        }
+
+        return jsonConfig;
+    }
+
+    private static void validateFields(JsonObject jsonConfig) {
         ConfigOptions defaultConfig = new ConfigOptions();
         List<Field> classFields = Arrays.stream(defaultConfig.getClass().getDeclaredFields()).toList();
         List<Field> configFields = classFields.stream().filter(field -> !Modifier.isStatic(field.getModifiers())).toList();
@@ -87,14 +132,22 @@ public class ConfigOptions {
         // Missing fields
         configFieldNames.stream().filter(field -> !jsonConfig.has(field))
                 .forEach(missingField -> {
+                    loadedWithErrors = true;
                     Constants.LOGGER.warn("Could not find field '{}' when parsing the config, using default value instead", missingField);
                 });
 
         //Unknown fields
         List<String> unknownFields = jsonConfig.keySet().stream().filter(key -> !configFieldNames.contains(key)).toList();
         unknownFields.forEach(unknownField -> {
+            loadedWithErrors = true;
             Constants.LOGGER.warn("Unknown config field '{}', ignoring it", unknownField);
         });
+    }
+
+    private static void validateTypes(JsonObject jsonConfig) {
+        ConfigOptions defaultConfig = new ConfigOptions();
+        List<Field> classFields = Arrays.stream(defaultConfig.getClass().getDeclaredFields()).toList();
+        List<Field> configFields = classFields.stream().filter(field -> !Modifier.isStatic(field.getModifiers())).toList();
 
         //Wrong type
         final Map<Class<?>, Predicate<JsonElement>> TYPE_CHECKS = Map.of(
@@ -107,32 +160,11 @@ public class ConfigOptions {
                 .filter(field -> !TYPE_CHECKS.getOrDefault(field.getType(), v -> true).test(jsonConfig.get(field.getName()))).toList();
 
         invalidTypeFields.forEach(field -> {
-            Constants.LOGGER.warn("Config field '{}' has an invalid value {}, expected {}",
+            loadedWithErrors = true;
+            Constants.LOGGER.warn("Config field '{}' has an invalid value {}, expected {}. Using the default value instead.",
                     field.getName(), jsonConfig.get(field.getName()), field.getType().getSimpleName());
             jsonConfig.remove(field.getName());
         });
-
-        try {
-            return gson.fromJson(jsonConfig, ConfigOptions.class);
-        } catch (Exception e) {
-            loadedWithErrors = true;
-            Constants.LOGGER.warn("An error happened when loading the config, using default config instead: {}", e.getMessage());
-            return new ConfigOptions();
-        }
-    }
-
-    public static ConfigOptions getERConfig() {
-        return ENDREM_CONFIG;
-    }
-
-    private static Optional<JsonObject> readJsonObject(BufferedReader reader) {
-        try {
-            JsonElement element = JsonParser.parseReader(reader);
-            return element.isJsonObject() ? Optional.of(element.getAsJsonObject()) : Optional.empty();
-        } catch (JsonParseException e) {
-            Constants.LOGGER.warn("Config file is not valid a JSON file: {}", e.getMessage());
-            return Optional.empty();
-        }
     }
 
     private static void writeConfig(File configFile) throws IOException {
