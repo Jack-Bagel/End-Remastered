@@ -1,7 +1,6 @@
 package com.teamremastered.endrem.util;
 
 import com.teamremastered.endrem.Constants;
-import com.teamremastered.endrem.EndRemasteredCommon;
 import com.teamremastered.endrem.item.EyeData;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.ResourceLocation;

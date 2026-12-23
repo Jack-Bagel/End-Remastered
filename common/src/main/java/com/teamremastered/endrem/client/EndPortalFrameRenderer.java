@@ -2,7 +2,6 @@ package com.teamremastered.endrem.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.teamremastered.endrem.EndRemasteredCommon;
 import com.teamremastered.endrem.block.EndPortalFrameBlockEntity;
 import com.teamremastered.endrem.registry.CommonModelRegistry;
 import net.minecraft.client.renderer.MultiBufferSource;

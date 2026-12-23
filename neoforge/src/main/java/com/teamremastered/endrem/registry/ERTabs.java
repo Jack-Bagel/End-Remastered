@@ -1,18 +1,12 @@
 package com.teamremastered.endrem.registry;
 
 import com.teamremastered.endrem.Constants;
-import com.teamremastered.endrem.EndRemasteredCommon;
-import com.teamremastered.endrem.item.EyeData;
 import com.teamremastered.endrem.util.TabLoader;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.function.Supplier;

@@ -2,13 +2,9 @@ package com.teamremastered.endrem.util;
 
 import com.google.common.base.Predicates;
 import com.teamremastered.endrem.block.EndPortalFrameBlockEntity;
-import com.teamremastered.endrem.component.EyeDataComponent;
-import com.teamremastered.endrem.registry.CommonDataComponentRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EndPortalFrameBlock;

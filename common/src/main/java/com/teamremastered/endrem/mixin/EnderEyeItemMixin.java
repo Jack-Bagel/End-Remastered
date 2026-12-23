@@ -125,7 +125,7 @@ public class EnderEyeItemMixin {
     }
 
     @Inject(method = "use", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;startUsingItem(Lnet/minecraft/world/InteractionHand;)V", shift = At.Shift.BEFORE), cancellable = true)
-    private void DisableThrowingEnderEyes(Level level, Player player, InteractionHand interactionHand, CallbackInfoReturnable<InteractionResultHolder<ItemStack>> cir) {
+    private void disableThrowingEnderEyes(Level level, Player player, InteractionHand interactionHand, CallbackInfoReturnable<InteractionResultHolder<ItemStack>> cir) {
         ItemStack itemStack = player.getItemInHand(interactionHand);
         if (!player.level().isClientSide() && !ConfigHandler.THROW_EYE_OF_ENDER && itemStack.getItem() == Items.ENDER_EYE) {
             cir.setReturnValue(InteractionResultHolder.pass(itemStack));

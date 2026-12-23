@@ -1,15 +1,11 @@
 package com.teamremastered.endrem.item;
 
-import com.teamremastered.endrem.Constants;
 import com.teamremastered.endrem.EndRemasteredCommon;
 import com.teamremastered.endrem.component.EyeDataComponent;
 import com.teamremastered.endrem.config.ConfigHandler;
 import com.teamremastered.endrem.registry.CommonDataComponentRegistry;
-import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.*;
 
 import java.util.List;

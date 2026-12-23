@@ -8,8 +8,7 @@
     "EndPortalFrameBlockMixin",
     "EnderEyeItemMixin",
     "EyeOfEnderMixin",
-    "StrongholdPiecesMixin",
-    "accessor.EyeOfEnderEntityAccessor"
+    "StrongholdPiecesMixin"
   ],
   "client": [
     "ItemStackMixin"

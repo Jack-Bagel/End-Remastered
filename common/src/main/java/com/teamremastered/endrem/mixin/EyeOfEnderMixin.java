@@ -1,6 +1,5 @@
 package com.teamremastered.endrem.mixin;
 
-import com.teamremastered.endrem.Constants;
 import com.teamremastered.endrem.config.ConfigHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
@@ -18,11 +17,11 @@ public class EyeOfEnderMixin {
     @Shadow
     private boolean surviveAfterDeath;
     @Unique
-    RandomSource random = RandomSource.create();
+    final RandomSource endrem$random = RandomSource.create();
 
     @Inject(method = "signalTo", at = @At("TAIL"))
     private void modifyEyeDeathProbability(BlockPos pos, CallbackInfo ci) {
-        int randomValue = random.nextInt(100);
+        int randomValue = endrem$random.nextInt(100);
 
         this.surviveAfterDeath = randomValue >= ConfigHandler.EYE_BREAK_PROBABILITY;
     }
