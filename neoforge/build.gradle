@@ -3,16 +3,6 @@ plugins {
     id 'net.neoforged.moddev'
 }
 
-dependencies {
-    compileOnly(annotationProcessor("com.github.bawnorton.mixinsquared:mixinsquared-common:${mixinsquared_version}"))
-
-    jarJar(implementation("com.github.bawnorton.mixinsquared:mixinsquared-neoforge:[${mixinsquared_version},)")) {
-        version {
-            prefer "${mixinsquared_version}"
-        }
-    }
-}
-
 neoForge {
     version = neoforge_version
     // Automatically enable neoforge AccessTransformers if the file exists
