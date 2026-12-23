@@ -11,6 +11,7 @@ public class EndRemConfig {
             "Default: false"
     }, format = JsonDocumentation.Format.BLOCK)
     @JsonNode("use_eye_of_ender")
+    @ConfigUtil.AcceptCapitalizedName
     public boolean useVanillaEye;
 
     @JsonDocumentation(value = {
@@ -18,6 +19,7 @@ public class EndRemConfig {
             "Default: false"
     }, format = JsonDocumentation.Format.BLOCK)
     @JsonNode("throw_eye_of_ender")
+    @ConfigUtil.AcceptCapitalizedName
     public boolean throwVanillaEye;
 
     @JsonDocumentation(value = {
@@ -26,6 +28,7 @@ public class EndRemConfig {
             "Default: false"
     }, format = JsonDocumentation.Format.BLOCK)
     @JsonNode("frame_has_random_eye")
+    @ConfigUtil.AcceptCapitalizedName
     public boolean frameGenerateEye;
 
     @JsonDocumentation(value = {
@@ -33,6 +36,7 @@ public class EndRemConfig {
             "Default: false"
     }, format = JsonDocumentation.Format.BLOCK)
     @JsonNode("hide_description")
+    @ConfigUtil.AcceptCapitalizedName
     public boolean hideDescription;
 
     @JsonDocumentation(value = {
@@ -42,5 +46,6 @@ public class EndRemConfig {
     }, format = JsonDocumentation.Format.BLOCK)
     @JsonNode("eye_break_probability")
     @ConfigUtil.IntRange(min = 0, max = 100, defaultValue = 10)
+    @ConfigUtil.AcceptCapitalizedName
     public int eyeBreakChance = 10;
 }

@@ -1,5 +1,7 @@
 package com.teamremastered.endrem.config;
 
+import com.nerjal.jsonlight.elements.JsonObject;
+import com.nerjal.jsonlight.error.ChildNotFoundException;
 import com.nerjal.jsonlight.error.JsonMappingException;
 import com.nerjal.jsonlight.error.JsonParseException;
 import com.nerjal.jsonlight.error.WritingException;
@@ -7,6 +9,7 @@ import com.nerjal.jsonlight.mapper.JsonMapper;
 import com.nerjal.jsonlight.mapper.JsonUnmapper;
 import com.nerjal.jsonlight.mapper.MapperProcessor;
 import com.nerjal.jsonlight.mapper.UnMapperProcessor;
+import com.nerjal.jsonlight.mapper.processor.MappingPreProcessorResult;
 import com.nerjal.jsonlight.serialization.json.JsonMapperParser;
 import com.teamremastered.endrem.Constants;
 import com.teamremastered.endrem.platform.Services;
@@ -25,6 +28,9 @@ public class ConfigUtil {
         int max();
         int defaultValue();
     }
+    @Target(ElementType.FIELD)
+    @Retention(RetentionPolicy.RUNTIME)
+    @interface AcceptCapitalizedName {}
 
     private static final MapperProcessor PROCESSOR = MapperProcessor.ProcessorBuilder.withDefaults()
             .withFieldAnnotationPostProcessor(IntRange.class, (entry, range) -> {
@@ -47,7 +53,22 @@ public class ConfigUtil {
                 }
                 return entry.replace(i);
             })
+            .withFieldAnnotationProcessor(AcceptCapitalizedName.class, (entry, a) -> {
+                if (!(entry.getParent() instanceof JsonObject parent)) return entry.keep();
+                String upper = entry.getFieldName().toUpperCase();
+                if (entry.getElement() == null && parent.contains(upper)) {
+                    try {
+                        return entry.replace(JsonMapper.map(entry.getFieldType(), parent.get(upper), parent, getProcessor()));
+                    } catch (JsonMappingException | ChildNotFoundException ignored) {
+                    }
+                }
+                return entry.keep();
+            })
             .build();
+
+    private static MapperProcessor getProcessor() {
+        return PROCESSOR;
+    }
 
     private static final String configPath = Services.CONFIG_HELPER.configDirectoryPath() + File.pathSeparator
             + Services.CONFIG_HELPER.configFolderName() + File.pathSeparator;
