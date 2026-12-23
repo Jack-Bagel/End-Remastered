@@ -10,6 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 public class EndPortalFrameBlockEntity extends BlockEntity {
     private ResourceLocation eye_id = ResourceLocation.withDefaultNamespace("empty");
@@ -58,6 +59,6 @@ public class EndPortalFrameBlockEntity extends BlockEntity {
 
     public boolean isValid() {
         String eyePath = this.eye_id.getPath();
-        return !eyePath.equals("empty") && !eyePath.isEmpty();
+        return !eyePath.equals("empty") && !eyePath.isEmpty() && this.getBlockState().getValue(BlockStateProperties.EYE);
     }
 }

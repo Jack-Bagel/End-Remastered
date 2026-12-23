@@ -11,13 +11,15 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import org.joml.Matrix4f;
 
 public class EndPortalFrameRenderer implements BlockEntityRenderer<EndPortalFrameBlockEntity> {
     private final EyeModel eyeModel;
-    public static Material EYE_TEXTURE;
+
     public EndPortalFrameRenderer(BlockEntityRendererProvider.Context ctx) {
         this.eyeModel = new EyeModel(ctx.bakeLayer(CommonModelRegistry.EYE));
     }
@@ -35,18 +37,26 @@ public class EndPortalFrameRenderer implements BlockEntityRenderer<EndPortalFram
 
     @Override
     public void render(EndPortalFrameBlockEntity endPortalFrameBlockEntity, float partialTick, PoseStack poseStack, MultiBufferSource multiBufferSource, int combinedLight, int combinedOverlay) {
-        String eye = endPortalFrameBlockEntity.getEyeIdentificator().getPath();
+        ResourceLocation eye = endPortalFrameBlockEntity.getEyeIdentificator();
+        boolean hasEye = endPortalFrameBlockEntity.getBlockState().getValue(BlockStateProperties.EYE);
+        Material EYE_TEXTURE = new Material(InventoryMenu.BLOCK_ATLAS, ResourceLocation.fromNamespaceAndPath(eye.getNamespace(),"block/eyes/" + eye.getPath()));
 
-        if (eye.equals("empty")) {
+        if (eye.getPath().equals("ender_eye") && hasEye) {
+            EYE_TEXTURE = new Material(InventoryMenu.BLOCK_ATLAS, ResourceLocation.withDefaultNamespace("block/end_portal_frame_eye"));
+        }
+        else if (eye.getPath().equals("empty") && hasEye) {
+            EYE_TEXTURE = new Material(InventoryMenu.BLOCK_ATLAS, ResourceLocation.withDefaultNamespace("block/end_portal_frame_eye"));
+        }
+        else if (!endPortalFrameBlockEntity.isValid()){
             return;
         }
+
         Direction FACING = endPortalFrameBlockEntity.getBlockState().getValue(HorizontalDirectionalBlock.FACING);
         poseStack.pushPose();
 
         poseStack.mulPose(new Matrix4f().translate(0.5f, 0.0f, 0.5f));
         poseStack.mulPose(new Matrix4f().rotateY(rotateEye(FACING)));
 
-        EYE_TEXTURE = new Material(InventoryMenu.BLOCK_ATLAS, EndRemasteredCommon.ModResourceLocation("block/eyes/" + eye));
         VertexConsumer vertexconsumer = EYE_TEXTURE.buffer(multiBufferSource, RenderType::entitySolid);
         this.eyeModel.render(poseStack, vertexconsumer, combinedLight, combinedOverlay, -1);
 
