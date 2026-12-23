@@ -11,6 +11,7 @@ dependencies {
             prefer "${mixinsquared_version}"
         }
     }
+    jarJar(implementation("com.nerjal:JsonLight:${project.jsonlight_version}"))
 }
 
 neoForge {
