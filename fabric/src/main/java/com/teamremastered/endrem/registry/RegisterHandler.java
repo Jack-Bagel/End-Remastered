@@ -2,7 +2,10 @@ package com.teamremastered.endrem.registry;
 
 import com.teamremastered.endrem.EndRemasteredCommon;
 import com.teamremastered.endrem.item.EyeData;
+import com.teamremastered.endrem.util.LootInjection;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.registry.DynamicRegistries;
+import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 
@@ -24,6 +27,12 @@ public class RegisterHandler {
         ERTrades.registerVillagerTrades();
         ERTabs.init();
         ERCommands.init();
+
+        ServerLifecycleEvents.SERVER_STARTED.register(LootInjection::warnInvalidEyeInjections);
+
+        LootTableEvents.MODIFY.register((key, table, source, registries) -> {
+            LootInjection.addPools(key.location(), registries, table::withPool);
+        });
     }
 
     private static <T> void register(Registry<T> registry, Collection<ERRegistryObject<T>> objects) {
