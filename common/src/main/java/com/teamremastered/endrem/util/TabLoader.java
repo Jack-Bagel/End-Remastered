@@ -6,16 +6,26 @@ import com.teamremastered.endrem.component.EyeDataComponent;
 import com.teamremastered.endrem.item.EyeData;
 import com.teamremastered.endrem.registry.CommonDataComponentRegistry;
 import com.teamremastered.endrem.registry.CommonItemRegistry;
+import com.teamremastered.endrem.registry.CommonRegistryKey;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.*;
 
 public class TabLoader {
 
-    public static ArrayList<ItemStack> populateEndremTab(Optional<HolderLookup.RegistryLookup<EyeData>> registryLookup) {
+    public static final CreativeModeTab EYES_TAB = CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
+            .title(Component.translatable("itemGroup.endrem.endrem_tab"))
+            .icon(() -> new ItemStack(CommonItemRegistry.DUMMY_EYE))
+            .displayItems((parameters, entries) ->
+                    entries.acceptAll(TabLoader.populateEndremTab(parameters.holders().lookup(CommonRegistryKey.EYE_DATA))))
+            .build();
+
+    private static ArrayList<ItemStack> populateEndremTab(Optional<HolderLookup.RegistryLookup<EyeData>> registryLookup) {
         ArrayList<ItemStack> displayedItems = new ArrayList<>();
         HashSet<ResourceLocation> eyeIds = new HashSet<>();
         EyeDataManager.getDynamicEyes(registryLookup).forEach(eye -> {
@@ -36,4 +46,6 @@ public class TabLoader {
 
         return displayedItems;
     }
+
+
 }

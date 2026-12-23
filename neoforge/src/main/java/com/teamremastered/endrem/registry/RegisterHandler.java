@@ -1,14 +1,17 @@
 package com.teamremastered.endrem.registry;
 
 import com.teamremastered.endrem.EndRemasteredCommon;
+import com.teamremastered.endrem.command.ERCommands;
 import com.teamremastered.endrem.item.EyeData;
 import com.teamremastered.endrem.util.LootInjection;
+import com.teamremastered.endrem.util.TabLoader;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.LootTableLoadEvent;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.registries.*;
 import net.neoforged.bus.api.IEventBus;
@@ -16,8 +19,7 @@ import net.neoforged.bus.api.IEventBus;
 public class RegisterHandler {
     public static void init(IEventBus modEventBus) {
         ERTrades.init(modEventBus);
-        ERCommands.init(modEventBus);
-        ERTabs.init(modEventBus);
+        NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> ERCommands.register(event.getDispatcher()));
 
         modEventBus.addListener(RegisterHandler::registerEndRemastered);
         modEventBus.addListener(RegisterHandler::registerEndRemasteredDataPack);
@@ -48,6 +50,8 @@ public class RegisterHandler {
             }
         });
 
+        event.register(Registries.CREATIVE_MODE_TAB, registry ->
+                registry.register(EndRemasteredCommon.ModResourceLocation("endrem_tab"), TabLoader.EYES_TAB));
 
         event.register(Registries.DATA_COMPONENT_TYPE, registry -> {
             for (ERRegistryObject<DataComponentType<?>> registryObject : CommonDataComponentRegistry.registerDataComponent()) {

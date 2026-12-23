@@ -1,8 +1,11 @@
 package com.teamremastered.endrem.registry;
 
 import com.teamremastered.endrem.EndRemasteredCommon;
+import com.teamremastered.endrem.command.ERCommands;
 import com.teamremastered.endrem.item.EyeData;
 import com.teamremastered.endrem.util.LootInjection;
+import com.teamremastered.endrem.util.TabLoader;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.registry.DynamicRegistries;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
@@ -25,8 +28,8 @@ public class RegisterHandler {
 
         /* Miscellaneous */
         ERTrades.registerVillagerTrades();
-        ERTabs.init();
-        ERCommands.init();
+        Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, EndRemasteredCommon.ModResourceLocation("endrem_tab"), TabLoader.EYES_TAB);
+        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> ERCommands.register(dispatcher));
 
         ServerLifecycleEvents.SERVER_STARTED.register(LootInjection::warnInvalidEyeInjections);
 
