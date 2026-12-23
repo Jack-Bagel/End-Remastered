@@ -1,7 +1,7 @@
 package com.teamremastered.endrem;
 
 
-import com.teamremastered.endrem.config.ConfigOptions;
+import com.teamremastered.endrem.config.ConfigUtil;
 import com.teamremastered.endrem.registry.RegisterHandler;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
@@ -10,6 +10,6 @@ import net.neoforged.fml.common.Mod;
 public class EndRemasteredNeoForge {
     public EndRemasteredNeoForge(IEventBus modEventBus) {
         RegisterHandler.init(modEventBus);
-        ConfigOptions.getERConfig();
+        ConfigUtil.getERConfig();
     }
 }
