@@ -9,7 +9,7 @@ import com.nerjal.jsonlight.mapper.JsonMapper;
 import com.nerjal.jsonlight.mapper.JsonUnmapper;
 import com.nerjal.jsonlight.mapper.MapperProcessor;
 import com.nerjal.jsonlight.mapper.UnMapperProcessor;
-import com.nerjal.jsonlight.mapper.processor.MappingPreProcessorResult;
+import com.nerjal.jsonlight.mapper.processor.ErrorHandlerProcessor;
 import com.nerjal.jsonlight.serialization.json.JsonMapperParser;
 import com.teamremastered.endrem.Constants;
 import com.teamremastered.endrem.platform.Services;
@@ -31,6 +31,9 @@ public class ConfigUtil {
     @Target(ElementType.FIELD)
     @Retention(RetentionPolicy.RUNTIME)
     @interface AcceptCapitalizedName {}
+    @Target(ElementType.FIELD)
+    @Retention(RetentionPolicy.RUNTIME)
+    @interface NoFailLog {}
 
     private static final MapperProcessor PROCESSOR = MapperProcessor.ProcessorBuilder.withDefaults()
             .withFieldAnnotationPostProcessor(IntRange.class, (entry, range) -> {
@@ -64,6 +67,10 @@ public class ConfigUtil {
                 }
                 return entry.keep();
             })
+            .withErrorHandlerProcessor(NoFailLog.class, ErrorHandlerProcessor.of(Exception.class, (err, a, val) -> {
+                Constants.LOGGER.error("An error arose whilst trying to load config from {}", val, err);
+                return true;
+            }))
             .build();
 
     private static MapperProcessor getProcessor() {
