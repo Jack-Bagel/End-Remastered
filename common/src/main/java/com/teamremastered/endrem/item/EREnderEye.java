@@ -31,7 +31,6 @@ public class EREnderEye extends EnderEyeItem {
         EyeDataComponent dataComponent = stack.get(CommonDataComponentRegistry.DATA_EYE_COMPONENT);
 
         if (dataComponent == null) {
-            Constants.LOGGER.error(getName(stack).getString() + " does not have a data component. The eye is invalid");
             return;
         }
 

@@ -2,10 +2,8 @@ package com.teamremastered.endrem.registry;
 
 import com.teamremastered.endrem.EndRemasteredCommon;
 import com.teamremastered.endrem.component.EyeDataComponent;
-import com.teamremastered.endrem.item.EyeData;
 import com.teamremastered.endrem.util.EyeDataManager;
 import net.fabricmc.fabric.api.object.builder.v1.trade.TradeOfferHelper;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
@@ -15,7 +13,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
 
@@ -47,8 +44,10 @@ public class ERTrades {
     }
 
     public static void registerVillagerTrades() {
-            TradeOfferHelper.registerVillagerOffers(VillagerProfession.CLERIC, 5, factories -> {
-                factories.add(new EREyeTrade());
+            TradeOfferHelper.registerVillagerOffers(VillagerProfession.CLERIC, 5, (factories, rebalanced) -> {
+                if (!rebalanced) {
+                    factories.add(new EREyeTrade());
+                }
             });
 
             TradeOfferHelper.registerWanderingTraderOffers(2, factories -> {

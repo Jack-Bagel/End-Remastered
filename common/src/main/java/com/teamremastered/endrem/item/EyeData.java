@@ -13,7 +13,7 @@ public record EyeData(ResourceLocation id, Rarity rarity, List<lootInjection> in
     public static final Codec<EyeData> CODEC = RecordCodecBuilder.create(instance ->
             instance.group(
                     ResourceLocation.CODEC.fieldOf("id").forGetter(EyeData::id),
-                    Rarity.CODEC.optionalFieldOf("rarity", Rarity.COMMON).forGetter(EyeData::rarity),
+                    Rarity.CODEC.lenientOptionalFieldOf("rarity", Rarity.COMMON).forGetter(EyeData::rarity),
                     lootInjection.CODEC.listOf().optionalFieldOf("injections", new ArrayList<>()).forGetter(EyeData::injections)
             ).apply(instance, EyeData::new)
     );

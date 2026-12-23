@@ -127,7 +127,7 @@ public class ERTestCommands {
                         }
                     }
 
-                    final float finalOdds = (float)count/(float)total;
+                    final float finalOdds = ((float)count/(float)total) * 100.f;
                     String fmtFinalOdds = String.format("%.2f", finalOdds) + "%";
                     Component itemName = getItemName(pairKeyId.getFirst())
                             .copy()

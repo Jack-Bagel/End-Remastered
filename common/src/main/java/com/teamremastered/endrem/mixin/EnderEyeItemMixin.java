@@ -52,15 +52,19 @@ public class EnderEyeItemMixin {
         if (level.isClientSide()) {
             cir.setReturnValue(InteractionResult.SUCCESS);
         }
-        else {
-            endrem$updatePortalFrameBlockEntity(itemUseContext, blockPos, level);
-        }
+
+        endrem$updatePortalFrameBlockEntity(itemUseContext, blockPos, level);
     }
 
     @Unique
     private boolean endrem$canUseEnderEyes(UseOnContext itemUse, BlockState blockState) {
-        if (!ConfigHandler.USE_EYE_OF_ENDER && itemUse.getItemInHand().getItem() == Items.ENDER_EYE && blockState.is(Blocks.END_PORTAL_FRAME)) {
-            itemUse.getPlayer().displayClientMessage(Component.translatable("block.endrem.ender_eye.warning"), true);
+        Player player = itemUse.getPlayer();
+        if (player == null) {
+            return false;
+        }
+
+        if (!player.level().isClientSide() && !ConfigHandler.USE_EYE_OF_ENDER && itemUse.getItemInHand().getItem() == Items.ENDER_EYE && blockState.is(Blocks.END_PORTAL_FRAME)) {
+            player.displayClientMessage(Component.translatable("block.endrem.ender_eye.warning"), true);
             return false;
         }
 
@@ -113,18 +117,17 @@ public class EnderEyeItemMixin {
         }
 
         else if (ConfigHandler.USE_EYE_OF_ENDER && id.equals(ResourceLocation.withDefaultNamespace("ender_eye"))) {
-            if(!stack.has(CommonDataComponentRegistry.DATA_EYE_COMPONENT)) {
-                stack.set(CommonDataComponentRegistry.DATA_EYE_COMPONENT, new EyeDataComponent(ResourceLocation.withDefaultNamespace("ender_eye")));
-            }
+            ItemStack enderEyeStack = stack.copy();
+            enderEyeStack.set(CommonDataComponentRegistry.DATA_EYE_COMPONENT, new EyeDataComponent(ResourceLocation.withDefaultNamespace("ender_eye")));
 
-            frame.updateEye(stack);
+            frame.updateEye(enderEyeStack);
         }
     }
 
     @Inject(method = "use", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;startUsingItem(Lnet/minecraft/world/InteractionHand;)V", shift = At.Shift.BEFORE), cancellable = true)
     private void DisableThrowingEnderEyes(Level level, Player player, InteractionHand interactionHand, CallbackInfoReturnable<InteractionResultHolder<ItemStack>> cir) {
         ItemStack itemStack = player.getItemInHand(interactionHand);
-        if (!ConfigHandler.THROW_EYE_OF_ENDER && itemStack.getItem() == Items.ENDER_EYE) {
+        if (!player.level().isClientSide() && !ConfigHandler.THROW_EYE_OF_ENDER && itemStack.getItem() == Items.ENDER_EYE) {
             cir.setReturnValue(InteractionResultHolder.pass(itemStack));
             player.displayClientMessage(Component.translatable("block.endrem.ender_eye.warning"), true);
         }

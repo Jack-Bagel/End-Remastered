@@ -17,21 +17,26 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.item.ItemStack;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 import static com.teamremastered.endrem.registry.CommonRegistryKey.EYE_DATA;
 
 public class TabLoader {
 
-    public static List<ItemStack> populateEndremTab(Optional<HolderLookup.RegistryLookup<EyeData>> registryLookup) {
-        List<ItemStack> displayedItems = new ArrayList<>();
+    public static ArrayList<ItemStack> populateEndremTab(Optional<HolderLookup.RegistryLookup<EyeData>> registryLookup) {
+        ArrayList<ItemStack> displayedItems = new ArrayList<>();
+        HashSet<ResourceLocation> eyeIds = new HashSet<>();
         EyeDataManager.getDynamicEyes(registryLookup).forEach(eye -> {
-            ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.get(
-                    EndRemasteredCommon.ModResourceLocation("dummy_eye")));
-            stack.set(CommonDataComponentRegistry.DATA_EYE_COMPONENT, new EyeDataComponent(eye.id()));
-            displayedItems.add(stack);
+            if (eyeIds.contains(eye.id())) {
+                Constants.LOGGER.warn("Duplicate eye ID! Tried to add {} to the creative tab but this ID already exists. Make sure every eye has a unique ID", eye.id());
+            }
+            else {
+                eyeIds.add(eye.id());
+                ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.get(
+                        EndRemasteredCommon.ModResourceLocation("dummy_eye")));
+                stack.set(CommonDataComponentRegistry.DATA_EYE_COMPONENT, new EyeDataComponent(eye.id()));
+                displayedItems.add(stack);
+            }
         });
 
         displayedItems.add(new ItemStack(CommonItemRegistry.UNDEAD_SOUL));
